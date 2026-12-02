@@ -32,6 +32,12 @@ textarea{min-height:130px;direction:ltr;text-align:left;font-family:ui-monospace
 .lock{position:fixed;inset:0;background:var(--bg);z-index:9;display:flex;align-items:center;justify-content:center;padding:20px}.lock .c{width:100%;max-width:360px}.q{width:60px!important;margin:0!important;text-align:center}
 .hide{display:none!important}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#087f68">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 <body>
 <div class="lock" id="lk"><div class="c"><h1>🔐 مخزن الأكواد</h1><p id="lt" class="mut"></p><input id="pn" type="password" autocomplete="off" placeholder="كلمة السر"><input id="pn2" type="password" autocomplete="off" placeholder="أعد كتابة كلمة السر"><button class="btn" id="lb" style="width:100%">دخول</button><p class="mut" id="lw">⚠️ إذا نسيت كلمة السر ما يمكن استرجاع الأكواد. اكتبها بمكان آمن.</p></div></div>
@@ -108,7 +114,7 @@ function lock(){lstop();KEY=null;D=[];$("lk").classList.remove("hide");$("pn").v
  var has=localStorage.getItem(K2);mode=has?"in":"new";
  $("lt").textContent=has?"أدخل كلمة السر":"أنشئ كلمة سر (6 خانات على الأقل)";
  $("pn2").classList.toggle("hide",!!has);$("lw").classList.toggle("hide",!!has)}
-function enter(){$("lk").classList.add("hide");tab("fast");rBan();rLiveCtl();idle();setTimeout(auto,300)}
+function enter(){$("lk").classList.add("hide");tab("fast");rBan();rLiveCtl();lresume();idle();setTimeout(auto,300)}
 $("lb").onclick=function(){
  if(!window.crypto||!crypto.subtle){toast("المتصفح لا يدعم التشفير");return}
  var p=$("pn").value;
@@ -200,7 +206,7 @@ $("ex").onclick=function(){var s=localStorage.getItem(K2)||"";$("io").value=s;co
 $("sh").onclick=function(){var s=localStorage.getItem(K2)||"";if(!s)return;$("io").value=s;if(navigator.share){navigator.share({text:s}).then(markBk,function(){})}else{copy(s);markBk()}};
 $("ln").onclick=lock;
 $("cp").onclick=function(){var a=$("np1").value;if(a.length<6){toast("6 خانات على الأقل");return}if(a!==$("np2").value){toast("الكلمتان غير متطابقتين");return}
- var s=crypto.getRandomValues(new Uint8Array(16));dk(a,s).then(function(k){SALT=s;KEY=k;return save()}).then(function(){$("np1").value="";$("np2").value="";toast("تم التغيير ✓ خذ نسخة احتياطية جديدة")})};
+ var s=crypto.getRandomValues(new Uint8Array(16));dk(a,s).then(function(k){SALT=s;KEY=k;return save()}).then(function(){saveSess();$("np1").value="";$("np2").value="";toast("تم التغيير ✓ خذ نسخة احتياطية جديدة")})};
 $("im").onclick=function(){
  var t=$("io").value.trim(),p=$("ip").value;
  function merge(a){var have={};D.forEach(function(c){have[c.c.toLowerCase()]=1});var n=0;
@@ -220,7 +226,7 @@ $("br").onchange=fillV;fillB();
 function mt(nm,keys){var nn=nz(nm),tt=tk(nm),best=null;keys.forEach(function(k){var p=k.split("||");if(nn.indexOf(nz(p[0]))<0||!tk(p[1]).every(function(w){return tt.indexOf(w)>-1}))return;if(!best||nz(p[1]).length>nz(best.split("||")[1]).length)best=k});return best}
 function rFast(src,el){
  el=el||$("fr");
- var t=(typeof src==="string"?src:$("fo").value).replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}),m=/طلب جديد\s+(\S+)/.exec(t),oid=m?m[1]:"",h="",G={},items=[],keys;
+ var t=(typeof src==="string"?src:$("fo").value).replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).replace(/\s*\n\s*([×x]\s*\d+)\s*(?=\n|$)/gi," $1"),m=/طلب جديد[:\s]+([A-Za-z0-9]{4,14})/.exec(t),oid=m?m[1]:"",h="",G={},items=[],keys;
  D.forEach(function(c){if(!c.sold){var k=c.b+"||"+c.v;G[k]=(G[k]||0)+1}});
  keys=Object.keys(G);CAT.forEach(function(c){c[1].forEach(function(v){var k=c[0]+"||"+v;if(keys.indexOf(k)<0)keys.push(k)})});
  t.split(/\r?\n/).forEach(function(l){var x=/^\s*(?:[•\-*]\s*)?(.+?)(?:\s*[×x]\s*(\d+))?\s*$/i.exec(l);if(!x)return;var b=mt(x[1],keys);if(b||x[2])items.push({n:x[1],q:x[2]?+x[2]:1,best:b})});
@@ -253,8 +259,10 @@ function rFast(src,el){
 }
 /* الطلبات الحية: قراءة فقط من لوحة الإدارة، والأكواد ما تُرسل لأي مكان */
 var SB="https://japzddmrnmdxmadzhyll.supabase.co",SK="sb_publishable_KnwHHqjlmMXfKAGBb-cXlA_L430m5A0",LT=null,LR=null,LI=null,LS=null,LO=[],LERR=0,LSIG="";
-function lstop(){if(LI)clearInterval(LI);LI=null;LT=null;LR=null;LS=null;LO=[];LERR=0;LSIG="";if($("lvo"))$("lvo").innerHTML=""}
-function lref(){return fetch(SB+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:SK,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:LR})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error("auth");LT=j.access_token;LR=j.refresh_token})})}
+function saveSess(){try{if(!KEY||!LR||localStorage.getItem("cv-rem")!=="1")return;enc(KEY,SALT,{r:LR}).then(function(x){try{localStorage.setItem("cv-sess",x)}catch(e){}})}catch(e){}}
+function lresume(){try{var x=localStorage.getItem("cv-sess");if(!x||!KEY||LT)return;dec(KEY,JSON.parse(x)).then(function(o){LR=o.r;return lref()}).then(function(){rLiveCtl();lpoll();LI=setInterval(lpoll,10000)}).catch(function(){})}catch(e){}}
+function lstop(f){if(f){try{localStorage.removeItem("cv-sess");localStorage.removeItem("cv-rem")}catch(e){}}if(LI)clearInterval(LI);LI=null;LT=null;LR=null;LS=null;LO=[];LERR=0;LSIG="";if($("lvo"))$("lvo").innerHTML=""}
+function lref(){return fetch(SB+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:SK,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:LR})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error("auth");LT=j.access_token;LR=j.refresh_token;saveSess()})})}
 function lget(path,retry){return fetch(SB+path,{headers:{apikey:SK,Authorization:"Bearer "+LT}}).then(function(r){if(r.status===401&&!retry)return lref().then(function(){return lget(path,1)});return r.json().then(function(j){if(!r.ok)throw new Error("HTTP "+r.status);return j})})}
 function ping(n){toast("🔔 طلب جديد ("+n+")");try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}try{var A=window.AudioContext||window.webkitAudioContext,x=new A(),o=x.createOscillator();o.connect(x.destination);o.frequency.value=880;o.start();setTimeout(function(){o.stop();x.close()},300)}catch(e){}}
 function rLive(){
@@ -277,15 +285,15 @@ function llogin(){
  var e=$("le").value.trim(),p=$("lp").value;if(!e||!p){toast("اكتب البريد وكلمة السر");return}
  fetch(SB+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:SK,"Content-Type":"application/json"},body:JSON.stringify({email:e,password:p})}).then(function(r){return r.json().then(function(j){
   if(!r.ok)throw new Error("login");
-  LT=j.access_token;LR=j.refresh_token;try{localStorage.setItem("cv-em",e)}catch(x){}
+  LT=j.access_token;LR=j.refresh_token;var rm=$("lm")&&$("lm").checked;try{localStorage.setItem("cv-em",e);if(rm)localStorage.setItem("cv-rem","1");else{localStorage.removeItem("cv-rem");localStorage.removeItem("cv-sess")}}catch(x){}if(rm)saveSess();
   rLiveCtl();lpoll();LI=setInterval(lpoll,10000)})
  }).catch(function(err){toast(err.message==="login"?"بيانات الدخول غير صحيحة":"تعذر الاتصال. هذه الميزة تعمل على النسخة المستقلة فقط")})
 }
 function rLiveCtl(){
  var c=$("lvc");if(!c)return;
- if(LT){c.innerHTML='<div class="row"><span class="ok">● متصل · '+LO.length+' قيد المعالجة'+(LERR?' · <span class="low">⚠️ تعذر التحديث</span>':'')+'</span><button class="btn g" id="ld">قطع</button></div>';$("ld").onclick=function(){lstop();rLiveCtl()}}
+ if(LT){c.innerHTML='<div class="row"><span class="ok">● متصل · '+LO.length+' قيد المعالجة'+(LERR?' · <span class="low">⚠️ تعذر التحديث</span>':'')+'</span><button class="btn g" id="ld">قطع</button></div>';$("ld").onclick=function(){lstop(true);rLiveCtl()}}
  else{var em="";try{em=localStorage.getItem("cv-em")||""}catch(e){}
-  c.innerHTML='<details><summary class="mut" style="cursor:pointer">اضغط لتفعيل استقبال الطلبات تلقائياً</summary><p class="mut">اربط حساب الإدارة ليظهر الطلب الجديد هنا جاهزاً للنسخ. كلمة السر لا تُحفظ، وتُكتب كل جلسة.</p><input id="le" type="email" dir="ltr" autocomplete="off" placeholder="بريد حساب الإدارة" value="'+esc(em)+'"><input id="lp" type="password" autocomplete="off" placeholder="كلمة سر الإدارة"><button class="btn" id="lg" style="width:100%">تفعيل استقبال الطلبات</button></details>';$("lg").onclick=llogin}
+  c.innerHTML='<details><summary class="mut" style="cursor:pointer">اضغط لتفعيل استقبال الطلبات تلقائياً</summary><p class="mut">اربط حساب الإدارة ليظهر الطلب الجديد هنا جاهزاً للنسخ. كلمة السر لا تُحفظ، وتُكتب كل جلسة.</p><input id="le" type="email" dir="ltr" autocomplete="off" placeholder="بريد حساب الإدارة" value="'+esc(em)+'"><input id="lp" type="password" autocomplete="off" placeholder="كلمة سر الإدارة"><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="lm" checked style="width:auto;margin:0"> تذكّر الاتصال على هذا الجهاز (مشفّر بكلمة سر التطبيق)</label><button class="btn" id="lg" style="width:100%">تفعيل استقبال الطلبات</button></details>';$("lg").onclick=llogin}
 }
 function rFastW(){rFast()}
 var idleT=null,lastClip="";
@@ -299,6 +307,9 @@ window.addEventListener("focus",auto);
 $("fg").onclick=rFastW;
 $("fp").onclick=function(){if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(function(t){$("fo").value=t;rFastW()},function(){toast("الصق يدوياً")});else toast("الصق يدوياً")};
 lock();
+</script>
+<script>
+try{if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}
 </script>
 </body>
 </html>
