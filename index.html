@@ -40,7 +40,7 @@ textarea{min-height:130px;direction:ltr;text-align:left;font-family:ui-monospace
 <meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 <body>
-<div class="lock" id="lk"><div class="c"><h1>🔐 مخزن الأكواد</h1><p id="lt" class="mut"></p><input id="pn" type="password" autocomplete="off" placeholder="كلمة السر"><input id="pn2" type="password" autocomplete="off" placeholder="أعد كتابة كلمة السر"><button class="btn" id="lb" style="width:100%">دخول</button><p class="mut" id="lw">⚠️ إذا نسيت كلمة السر ما يمكن استرجاع الأكواد. اكتبها بمكان آمن.</p></div></div>
+<div class="lock" id="lk"><div class="c"><h1>🔐 مخزن الأكواد</h1><p id="lt" class="mut"></p><input id="pn" type="password" autocomplete="off" placeholder="كلمة السر"><input id="pn2" type="password" autocomplete="off" placeholder="أعد كتابة كلمة السر"><button class="btn" id="lb" style="width:100%">دخول</button><button class="btn g hide" id="bio" style="width:100%;margin-top:8px">👆 دخول بالبصمة</button><p class="mut" id="lw">⚠️ إذا نسيت كلمة السر ما يمكن استرجاع الأكواد. اكتبها بمكان آمن.</p></div></div>
 <div class="row"><h1>🔐 مخزن الأكواد</h1><button class="btn g" id="ln">🔒 قفل الآن</button></div>
 <div class="tabs">
  <button data-t="fast" class="on">تسليم</button>
@@ -84,6 +84,7 @@ textarea{min-height:130px;direction:ltr;text-align:left;font-family:ui-monospace
 </section>
 
 <section id="bk" class="hide">
+ <div class="c"><b>👆 الدخول بالبصمة</b><p class="mut" id="bm"></p><input id="bp" type="password" autocomplete="off" placeholder="كلمة السر الحالية (للتفعيل)"><button class="btn g" id="bt" style="width:100%"></button></div>
  <div class="c"><b>تغيير كلمة السر</b><input id="np1" type="password" autocomplete="off" placeholder="كلمة السر الجديدة (6 خانات أو أكثر)"><input id="np2" type="password" autocomplete="off" placeholder="أعد كتابتها"><button class="btn g" id="cp" style="width:100%">تغيير</button></div>
  <div class="c">
   <p class="mut">الأكواد مشفّرة بكلمة سرك داخل هذا الجهاز. النسخة الاحتياطية هنا مشفّرة أيضاً، فتكدر تحفظها بمكان ثاني (رسائلك المحفوظة بالواتساب، الإيميل…) وما يفتحها أحد بدون كلمة السر. الاستعادة تحتاج نفس كلمة السر.</p>
@@ -113,8 +114,9 @@ function save(){if(!KEY)return Promise.resolve(false);var q=++seq;return enc(KEY
 function lock(){lstop();clrFast();KEY=null;D=[];$("lk").classList.remove("hide");$("pn").value="";$("pn2").value="";
  var has=localStorage.getItem(K2);mode=has?"in":"new";
  $("lt").textContent=has?"أدخل كلمة السر":"أنشئ كلمة سر (6 خانات على الأقل)";
- $("pn2").classList.toggle("hide",!!has);$("lw").classList.toggle("hide",!!has)}
-function enter(){$("lk").classList.add("hide");clrFast();tab("fast");rBan();rLiveCtl();lresume();idle();setTimeout(auto,300)}
+ $("pn2").classList.toggle("hide",!!has);$("lw").classList.toggle("hide",!!has);
+ $("bio").classList.toggle("hide",!(has&&bioOn()&&window.PublicKeyCredential))}
+function enter(){$("lk").classList.add("hide");$("pn").value="";rBio();clrFast();tab("fast");rBan();rLiveCtl();lresume();idle();setTimeout(auto,300)}
 $("lb").onclick=function(){
  if(!window.crypto||!crypto.subtle){toast("المتصفح لا يدعم التشفير");return}
  var p=$("pn").value;
@@ -206,7 +208,42 @@ $("ex").onclick=function(){var s=localStorage.getItem(K2)||"";$("io").value=s;co
 $("sh").onclick=function(){var s=localStorage.getItem(K2)||"";if(!s)return;$("io").value=s;if(navigator.share){navigator.share({text:s}).then(markBk,function(){})}else{copy(s);markBk()}};
 $("ln").onclick=lock;
 $("cp").onclick=function(){var a=$("np1").value;if(a.length<6){toast("6 خانات على الأقل");return}if(a!==$("np2").value){toast("الكلمتان غير متطابقتين");return}
- var s=crypto.getRandomValues(new Uint8Array(16));dk(a,s).then(function(k){SALT=s;KEY=k;return save()}).then(function(){saveSess();$("np1").value="";$("np2").value="";toast("تم التغيير ✓ خذ نسخة احتياطية جديدة")})};
+ var s=crypto.getRandomValues(new Uint8Array(16));dk(a,s).then(function(k){SALT=s;KEY=k;return save()}).then(function(){saveSess();$("np1").value="";$("np2").value="";var hadB=bioOn();if(hadB)bioOff();toast(hadB?"تم التغيير ✓ فعّل البصمة من جديد":"تم التغيير ✓ خذ نسخة احتياطية جديدة")})};
+/* الدخول بالبصمة: WebAuthn. كلمة السر تُخزَّن مشفّرة بمفتاح مربوط بالبصمة */
+var BK="cv-bio",BPS=new TextEncoder().encode("codes-vault-prf-v1"),bbusy=false;
+function bioOn(){try{return !!localStorage.getItem(BK)}catch(e){return false}}
+function bioOff(){try{localStorage.removeItem(BK)}catch(e){}try{indexedDB.deleteDatabase("cv-bio")}catch(e){}rBio();$("bio").classList.add("hide")}
+function rBio(){var on=bioOn(),ok=!!(window.PublicKeyCredential&&navigator.credentials);
+ $("bm").textContent=!ok?"هذا المتصفح لا يدعم البصمة.":on?"مفعّلة: تقدر تدخل بالبصمة بدل كلمة السر.":"فعّلها مرة وحدة وبعدها تدخل بالبصمة. كلمة السر تبقى متاحة دائماً.";
+ $("bp").classList.toggle("hide",on||!ok);$("bt").classList.toggle("hide",!ok);$("bt").textContent=on?"إيقاف البصمة":"تفعيل البصمة"}
+function idb(mode,fn){return new Promise(function(res,rej){var r=indexedDB.open("cv-bio",1);r.onupgradeneeded=function(){r.result.createObjectStore("k")};r.onerror=function(){rej(r.error)};
+ r.onsuccess=function(){var t=r.result.transaction("k",mode),q=fn(t.objectStore("k"));t.oncomplete=function(){res(q&&q.result)};t.onerror=function(){rej(t.error)}}})}
+function bioKey(mode,raw){return mode==="prf"?crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt","decrypt"]):idb("readonly",function(s){return s.get("fk")})}
+function bioGet(id,mode){return navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:"public-key",id:id}],userVerification:"required",timeout:60000,extensions:mode==="gate"?{}:{prf:{eval:{first:BPS}}}}})}
+function bioEnable(){
+ var pw=$("bp").value;if(pw.length<6){toast("اكتب كلمة السر الحالية");return}
+ var o=JSON.parse(localStorage.getItem(K2)),cid,mode,wk;
+ dk(pw,ub(o.s)).then(function(k){return dec(k,o)}).catch(function(){throw new Error("pw")}).then(function(){
+  return navigator.credentials.create({publicKey:{rp:{name:"مخزن الأكواد"},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:"vault",displayName:"vault"},challenge:crypto.getRandomValues(new Uint8Array(32)),pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"preferred"},extensions:{prf:{}}}})
+ }).then(function(c){cid=new Uint8Array(c.rawId);var e=c.getClientExtensionResults();mode=e.prf&&e.prf.enabled?"prf":"gate";return bioGet(cid,mode)})
+ .then(function(a){var p=a.getClientExtensionResults().prf,r=p&&p.results&&p.results.first;if(mode==="prf"&&!r)mode="gate";
+  if(mode==="prf")return bioKey("prf",r);
+  return crypto.subtle.generateKey({name:"AES-GCM",length:256},false,["encrypt","decrypt"]).then(function(k){return idb("readwrite",function(s){return s.put(k,"fk")}).then(function(){return k})})})
+ .then(function(k){wk=k;var iv=crypto.getRandomValues(new Uint8Array(12));return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},wk,new TextEncoder().encode(pw)).then(function(ct){localStorage.setItem(BK,JSON.stringify({id:b64(cid),m:mode,i:b64(iv),d:b64(ct)}))})})
+ .then(function(){$("bp").value="";rBio();toast("تم تفعيل البصمة ✓")})
+ .catch(function(e){toast(e&&e.message==="pw"?"كلمة السر غير صحيحة":"تعذر تفعيل البصمة")})
+}
+function bioUnlock(){
+ if(bbusy||KEY||!bioOn())return;var o;try{o=JSON.parse(localStorage.getItem(BK))}catch(e){}if(!o)return;
+ bbusy=true;
+ bioGet(ub(o.id),o.m).then(function(a){var p=a.getClientExtensionResults().prf;return bioKey(o.m,p&&p.results&&p.results.first)})
+ .then(function(k){return crypto.subtle.decrypt({name:"AES-GCM",iv:ub(o.i)},k,ub(o.d))})
+ .then(function(p){bbusy=false;$("pn").value=new TextDecoder().decode(p);$("lb").onclick()})
+ .catch(function(){bbusy=false})
+}
+$("bio").onclick=bioUnlock;
+$("bt").onclick=function(){if(bioOn()){bioOff();toast("تم إيقاف البصمة")}else bioEnable()};
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&!KEY)setTimeout(bioUnlock,300)});
 $("im").onclick=function(){
  var t=$("io").value.trim(),p=$("ip").value;
  function merge(a){var have={};D.forEach(function(c){have[c.c.toLowerCase()]=1});var n=0;
@@ -308,7 +345,7 @@ function clrFast(){$("fo").value="";$("fr").innerHTML="";$("od").value=""}
 $("fx").onclick=clrFast;$("fo").onfocus=function(){var t=this;if(/تم السحب|سُحب/.test($("fr").innerText))clrFast();else setTimeout(function(){t.select()},0)};
 $("fg").onclick=rFastW;
 $("fp").onclick=function(){if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(function(t){$("fo").value=t;rFastW()},function(){toast("الصق يدوياً")});else toast("الصق يدوياً")};
-lock();
+lock();rBio();setTimeout(bioUnlock,400);
 </script>
 <script>
 try{if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}
