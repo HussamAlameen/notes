@@ -30,6 +30,7 @@ textarea{min-height:130px;direction:ltr;text-align:left;font-family:ui-monospace
 .toast{position:fixed;inset-inline:0;bottom:calc(20px + env(safe-area-inset-bottom,0px));margin:auto;width:max-content;max-width:90%;background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.s{opacity:1}
 .lock{position:fixed;inset:0;background:var(--bg);z-index:9;display:flex;align-items:center;justify-content:center;padding:20px}.lock .c{width:100%;max-width:360px}.q{width:60px!important;margin:0!important;text-align:center}
+.pw{-webkit-text-security:disc;text-security:disc}
 .hide{display:none!important}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -40,7 +41,7 @@ textarea{min-height:130px;direction:ltr;text-align:left;font-family:ui-monospace
 <meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 <body>
-<div class="lock" id="lk"><div class="c"><h1>🔐 مخزن الأكواد</h1><p id="lt" class="mut"></p><input id="pn" type="password" autocomplete="off" placeholder="كلمة السر"><input id="pn2" type="password" autocomplete="off" placeholder="أعد كتابة كلمة السر"><button class="btn" id="lb" style="width:100%">دخول</button><button class="btn g hide" id="bio" style="width:100%;margin-top:8px">👆 دخول بالبصمة</button><p class="mut" id="lw">⚠️ إذا نسيت كلمة السر ما يمكن استرجاع الأكواد. اكتبها بمكان آمن.</p></div></div>
+<div class="lock" id="lk"><div class="c"><h1>🔐 مخزن الأكواد</h1><p id="lt" class="mut"></p><input id="pn" type="text" class="pw" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" placeholder="كلمة السر"><input id="pn2" type="text" class="pw" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" placeholder="أعد كتابة كلمة السر"><button class="btn" id="lb" style="width:100%">دخول</button><button class="btn g hide" id="bio" style="width:100%;margin-top:8px">👆 دخول بالبصمة</button><p class="mut" id="lw">⚠️ إذا نسيت كلمة السر ما يمكن استرجاع الأكواد. اكتبها بمكان آمن.</p></div></div>
 <div class="row"><h1>🔐 مخزن الأكواد</h1><button class="btn g" id="ln">🔒 قفل الآن</button></div>
 <div class="tabs">
  <button data-t="fast" class="on">تسليم</button>
@@ -84,14 +85,14 @@ textarea{min-height:130px;direction:ltr;text-align:left;font-family:ui-monospace
 </section>
 
 <section id="bk" class="hide">
- <div class="c"><b>👆 الدخول بالبصمة</b><p class="mut" id="bm"></p><input id="bp" type="password" autocomplete="off" placeholder="كلمة السر الحالية (للتفعيل)"><button class="btn g" id="bt" style="width:100%"></button></div>
- <div class="c"><b>تغيير كلمة السر</b><input id="np1" type="password" autocomplete="off" placeholder="كلمة السر الجديدة (6 خانات أو أكثر)"><input id="np2" type="password" autocomplete="off" placeholder="أعد كتابتها"><button class="btn g" id="cp" style="width:100%">تغيير</button></div>
+ <div class="c"><b>👆 الدخول بالبصمة</b><p class="mut" id="bm"></p><input id="bp" type="text" class="pw" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" placeholder="كلمة السر الحالية (للتفعيل)"><button class="btn g" id="bt" style="width:100%"></button></div>
+ <div class="c"><b>تغيير كلمة السر</b><input id="np1" type="text" class="pw" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" placeholder="كلمة السر الجديدة (6 خانات أو أكثر)"><input id="np2" type="text" class="pw" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" placeholder="أعد كتابتها"><button class="btn g" id="cp" style="width:100%">تغيير</button></div>
  <div class="c">
   <p class="mut">الأكواد مشفّرة بكلمة سرك داخل هذا الجهاز. النسخة الاحتياطية هنا مشفّرة أيضاً، فتكدر تحفظها بمكان ثاني (رسائلك المحفوظة بالواتساب، الإيميل…) وما يفتحها أحد بدون كلمة السر. الاستعادة تحتاج نفس كلمة السر.</p>
   <button class="btn" id="ex" style="width:100%;margin-bottom:8px">نسخ نسخة احتياطية مشفّرة</button>
   <button class="btn" id="sh" style="width:100%;margin-bottom:8px">مشاركة النسخة (واتساب / إيميل)</button>
   <textarea id="io" placeholder="هنا يظهر النسخ الاحتياطي. للاستعادة الصق النسخة هنا ثم اضغط استعادة"></textarea>
-  <input id="ip" type="password" autocomplete="off" placeholder="كلمة سر النسخة (للاستعادة)"><button class="btn g" id="im" style="width:100%">استعادة من النص</button>
+  <input id="ip" type="text" class="pw" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" placeholder="كلمة سر النسخة (للاستعادة)"><button class="btn g" id="im" style="width:100%">استعادة من النص</button>
  </div>
 </section>
 
@@ -330,7 +331,7 @@ function rLiveCtl(){
  var c=$("lvc");if(!c)return;
  if(LT){c.innerHTML='<div class="row"><span class="ok">● متصل · '+LO.length+' قيد المعالجة'+(LERR?' · <span class="low">⚠️ تعذر التحديث</span>':'')+'</span><button class="btn g" id="ld">قطع</button></div>';$("ld").onclick=function(){lstop(true);rLiveCtl()}}
  else{var em="";try{em=localStorage.getItem("cv-em")||""}catch(e){}
-  c.innerHTML='<details><summary class="mut" style="cursor:pointer">اضغط لتفعيل استقبال الطلبات تلقائياً</summary><p class="mut">اربط حساب الإدارة ليظهر الطلب الجديد هنا جاهزاً للنسخ. كلمة السر لا تُحفظ، وتُكتب كل جلسة.</p><input id="le" type="email" dir="ltr" autocomplete="off" placeholder="بريد حساب الإدارة" value="'+esc(em)+'"><input id="lp" type="password" autocomplete="off" placeholder="كلمة سر الإدارة"><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="lm" checked style="width:auto;margin:0"> تذكّر الاتصال على هذا الجهاز (مشفّر بكلمة سر التطبيق)</label><button class="btn" id="lg" style="width:100%">تفعيل استقبال الطلبات</button></details>';$("lg").onclick=llogin}
+  c.innerHTML='<details><summary class="mut" style="cursor:pointer">اضغط لتفعيل استقبال الطلبات تلقائياً</summary><p class="mut">اربط حساب الإدارة ليظهر الطلب الجديد هنا جاهزاً للنسخ. كلمة السر لا تُحفظ، وتُكتب كل جلسة.</p><input id="le" type="email" dir="ltr" autocomplete="off" placeholder="بريد حساب الإدارة" value="'+esc(em)+'"><input id="lp" type="text" class="pw" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" placeholder="كلمة سر الإدارة"><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="lm" checked style="width:auto;margin:0"> تذكّر الاتصال على هذا الجهاز (مشفّر بكلمة سر التطبيق)</label><button class="btn" id="lg" style="width:100%">تفعيل استقبال الطلبات</button></details>';$("lg").onclick=llogin}
 }
 function rFastW(){rFast()}
 var idleT=null,lastClip="";
