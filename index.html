@@ -148,8 +148,9 @@ function tab(n){["fast","stock","list","add","bk"].forEach(function(x){$(x).clas
 document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){tab(b.dataset.t)}});
 
 function rStock(){
- var g={};D.forEach(function(c){var k=c.b+"||"+c.v;g[k]=g[k]||{b:c.b,v:c.v,a:0,s:0};c.sold?g[k].s++:g[k].a++});
- var ks=Object.keys(g).sort(),tot=0,td=0,d0=new Date().setHours(0,0,0,0);D.forEach(function(c){if(c.sold){if(c.sold>=d0)td++}else tot++});var h='<div class="c row"><span>المتوفر: <b>'+tot+'</b></span><span>مباع اليوم: <b>'+td+'</b></span></div>';
+ var g={},ks=[];CAT.forEach(function(c){c[1].forEach(function(v){var k=c[0]+"||"+v;g[k]={b:c[0],v:v,a:0,s:0};ks.push(k)})});
+ D.forEach(function(c){var k=c.b+"||"+c.v;if(!g[k]){g[k]={b:c.b,v:c.v,a:0,s:0};ks.push(k)}c.sold?g[k].s++:g[k].a++});
+ var tot=0,td=0,d0=new Date().setHours(0,0,0,0);D.forEach(function(c){if(c.sold){if(c.sold>=d0)td++}else tot++});var h='<div class="c row"><span>المتوفر: <b>'+tot+'</b></span><span>مباع اليوم: <b>'+td+'</b></span></div>';
  if(!ks.length)h='<div class="c mut">ما عندك أكواد بعد. افتح تبويب «إضافة».</div>';
  ks.forEach(function(k){var x=g[k];
   h+='<div class="c"><div class="row"><b>'+esc(x.b)+' — '+esc(x.v)+'</b><span class="badge '+(x.a<3?"low":"ok")+'">متوفر: '+x.a+'</span></div>'+
