@@ -59,7 +59,7 @@ textarea{min-height:130px;direction:ltr;text-align:left;font-family:ui-monospace
  <div class="c">
   <p class="mut">الصق رسالة الطلب التي وصلتك بالواتساب، وأجهز لك الكود المناسب بضغطة وحدة. لازم اسم الكارت والفئة بالمخزن يكون مثل اسمها بالموقع.</p>
   <textarea id="fo" placeholder="الصق رسالة الطلب هنا" style="direction:rtl;text-align:right;font-family:inherit;min-height:100px"></textarea>
-  <div class="row"><button class="btn" id="fp">لصق من الحافظة</button><button class="btn" id="fg">جهّز التسليم</button><a class="btn g" href="https://alamalkartat.github.io/#admin" target="_blank" rel="noopener noreferrer" style="text-decoration:none">فتح الإدارة</a></div>
+  <div class="row"><button class="btn" id="fp">لصق من الحافظة</button><button class="btn g" id="fx">مسح</button><button class="btn" id="fg">جهّز التسليم</button><a class="btn g" href="https://alamalkartat.github.io/#admin" target="_blank" rel="noopener noreferrer" style="text-decoration:none">فتح الإدارة</a></div>
  </div>
  <div id="fr"></div>
 </section>
@@ -110,11 +110,11 @@ function rBan(){var n=0;try{n=+localStorage.getItem("cv-chg")||0}catch(e){}
  $("bn").innerHTML=n>0?'<div class="c"><span class="low">⚠️ '+n+' تغيير بعد آخر نسخة احتياطية</span> <button class="btn" id="bb" style="margin-inline-start:8px">خذ نسخة الآن</button></div>':"";
  if(n>0)$("bb").onclick=function(){tab("bk")}}
 function save(){if(!KEY)return Promise.resolve(false);var q=++seq;return enc(KEY,SALT,D).then(function(s){if(q!==seq)return true;try{localStorage.setItem(K2,s);bump();return true}catch(e){toast("تعذر الحفظ");return false}})}
-function lock(){lstop();KEY=null;D=[];$("lk").classList.remove("hide");$("pn").value="";$("pn2").value="";
+function lock(){lstop();clrFast();KEY=null;D=[];$("lk").classList.remove("hide");$("pn").value="";$("pn2").value="";
  var has=localStorage.getItem(K2);mode=has?"in":"new";
  $("lt").textContent=has?"أدخل كلمة السر":"أنشئ كلمة سر (6 خانات على الأقل)";
  $("pn2").classList.toggle("hide",!!has);$("lw").classList.toggle("hide",!!has)}
-function enter(){$("lk").classList.add("hide");tab("fast");rBan();rLiveCtl();lresume();idle();setTimeout(auto,300)}
+function enter(){$("lk").classList.add("hide");clrFast();tab("fast");rBan();rLiveCtl();lresume();idle();setTimeout(auto,300)}
 $("lb").onclick=function(){
  if(!window.crypto||!crypto.subtle){toast("المتصفح لا يدعم التشفير");return}
  var p=$("pn").value;
@@ -304,6 +304,8 @@ function auto(){if(!KEY||!navigator.clipboard||!navigator.clipboard.readText)ret
  navigator.clipboard.readText().then(function(t){if(t&&t!==lastClip&&/طلب جديد/.test(t)){lastClip=t;$("fo").value=t;tab("fast");rFastW();toast("جهّزت الطلب ✓")}},function(){})}
 document.addEventListener("visibilitychange",function(){if(!document.hidden)auto()});
 window.addEventListener("focus",auto);
+function clrFast(){$("fo").value="";$("fr").innerHTML="";$("od").value=""}
+$("fx").onclick=clrFast;$("fo").onfocus=function(){var t=this;if(/تم السحب|سُحب/.test($("fr").innerText))clrFast();else setTimeout(function(){t.select()},0)};
 $("fg").onclick=rFastW;
 $("fp").onclick=function(){if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(function(t){$("fo").value=t;rFastW()},function(){toast("الصق يدوياً")});else toast("الصق يدوياً")};
 lock();
