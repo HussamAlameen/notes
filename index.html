@@ -165,8 +165,9 @@ function take(k,n){
  if(!L.length)return;
  var o=$("od").value.trim(),t=Date.now();
  L.forEach(function(c){c.sold=t;if(o)c.o=o});
- save();copy(L.map(function(c){return c.c}).join("\n"));rStock();toast("نُسخ "+L.length+" وعُلّم كمباع ✓")
+ save();copy(L.map(lc).join("\n"));rStock();toast("نُسخ "+L.length+" وعُلّم كمباع ✓")
 }
+var SEP=" ⟫ ";function lc(c){return c.b+" "+c.v+SEP+c.c}
 var LIM=100;
 function rList(more){
  if(more!==true)LIM=100;
@@ -276,19 +277,19 @@ function rFast(src,el){
    h+='<p class="low">ما لقيت مطابق تلقائي، اختر الفئة يدوياً:</p>'+(op?'<div class="row"><select class="ms">'+op+'</select><button class="btn" data-s="1" data-q="'+it.q+'">سحب '+it.q+'</button></div>':'<p class="mut">المخزن فارغ.</p>')}
   else{var p=best.split("||"),pd=oid?D.filter(function(c){return c.sold&&c.o===oid&&c.b===p[0]&&c.v===p[1]}):[];
    h+='<p class="mut">'+esc(p[0])+' — '+esc(p[1])+' · متوفر '+a+'</p>';
-   if(pd.length>=it.q)h+='<p class="ok">✓ سُحب</p><div class="code" style="white-space:pre-line">'+esc(pd.map(function(c){return c.c}).join("\n"))+'</div><div class="row" style="margin-top:8px"><button class="btn" data-pc="'+esc(oid+"||"+best)+'">نسخ</button><button class="btn d" data-pu="'+esc(oid+"||"+best)+'">تراجع</button></div>';
+   if(pd.length>=it.q)h+='<p class="ok">✓ سُحب</p><div class="code" style="white-space:pre-line">'+esc(pd.map(lc).join("\n"))+'</div><div class="row" style="margin-top:8px"><button class="btn" data-pc="'+esc(oid+"||"+best)+'">نسخ</button><button class="btn d" data-pu="'+esc(oid+"||"+best)+'">تراجع</button></div>';
    else if(a<it.q)h+='<p class="low">'+(a?'المتوفر أقل من المطلوب':'المخزون خالي لهذا الكارت، أضف أكواداً من تبويب «إضافة»')+'</p>';
    else h+='<button class="btn" style="width:100%" data-k="'+esc(best)+'" data-q="'+it.q+'">سحب '+it.q+' وتسليم</button>'}
   h+='</div>'});
  el.innerHTML=(oid?'<p class="mut">رقم الطلب: <b dir="ltr">'+esc(oid)+'</b></p>':"")+h;
- el.querySelectorAll("[data-pc]").forEach(function(b){b.onclick=function(){var q=b.dataset.pc.split("||");copy(D.filter(function(c){return c.sold&&c.o===q[0]&&c.b===q[1]&&c.v===q[2]}).map(function(c){return c.c}).join("\n"))}});
+ el.querySelectorAll("[data-pc]").forEach(function(b){b.onclick=function(){var q=b.dataset.pc.split("||");copy(D.filter(function(c){return c.sold&&c.o===q[0]&&c.b===q[1]&&c.v===q[2]}).map(lc).join("\n"))}});
  el.querySelectorAll("[data-pu]").forEach(function(b){b.onclick=function(){var q=b.dataset.pu.split("||");D.forEach(function(c){if(c.sold&&c.o===q[0]&&c.b===q[1]&&c.v===q[2]){c.sold=0;delete c.o}});save();rStock();rFast(src,el)}});
  el.querySelectorAll("button[data-q]").forEach(function(b){b.onclick=function(){
   var k=b.dataset.s?b.previousElementSibling.value:b.dataset.k,n=+b.dataset.q,p=k.split("||");
   var L=D.filter(function(x){return !x.sold&&x.b===p[0]&&x.v===p[1]}).slice(0,n);
   if(L.length<n){toast("المتوفر أقل من المطلوب");return}
   $("od").value=oid;take(k,n);
-  var txt=L.map(function(c){return c.c}).join("\n"),w=document.createElement("div"),host=b.dataset.s?b.parentNode:b;
+  var txt=L.map(lc).join("\n"),w=document.createElement("div"),host=b.dataset.s?b.parentNode:b;
   w.innerHTML='<p class="ok">✓ تم السحب والنسخ. الصقه بمربع التسليم اليدوي</p><div class="code" style="white-space:pre-line">'+esc(txt)+'</div><div class="row" style="margin-top:8px"><button class="btn" data-x="c">نسخ مرة ثانية</button><button class="btn d" data-x="u">تراجع (الطلب مرفوض)</button></div>';
   host.parentNode.replaceChild(w,host);
   w.querySelector('[data-x="c"]').onclick=function(){copy(txt)};
